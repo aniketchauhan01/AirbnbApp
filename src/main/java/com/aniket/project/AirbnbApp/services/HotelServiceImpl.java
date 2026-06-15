@@ -2,8 +2,10 @@ package com.aniket.project.AirbnbApp.services;
 
 import com.aniket.project.AirbnbApp.dto.HotelDto;
 import com.aniket.project.AirbnbApp.entities.Hotel;
+import com.aniket.project.AirbnbApp.entities.Room;
 import com.aniket.project.AirbnbApp.exception.ResourceNotFoundException;
 import com.aniket.project.AirbnbApp.repositories.HotelRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class HotelServiceImpl implements HotelService{
     private final HotelRepository hotelRepository;
     private final ModelMapper modelMapper;
+    private final InventoryService inventoryService;
     @Override
     public HotelDto createNewHotel(HotelDto hotelDto) {
         log.info("creating a new hotel with name:{}",hotelDto.getName());
@@ -27,32 +30,43 @@ public class HotelServiceImpl implements HotelService{
     }
 
     @Override
-    public HotelDto getHotelById(Long id) {
-        log.info("getting hotel by ID:{}",id);
-        Hotel hotel=hotelRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("hotel not found with id"+id));
+    public HotelDto getHotelById(Long hotelId) {
+        log.info("getting hotel by ID:{}",hotelId);
+        Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(()->new ResourceNotFoundException("hotel not found with id"+hotelId));
 
         return modelMapper.map(hotel,HotelDto.class);
     }
 
     @Override
-    public HotelDto updateHotelById(Long id, HotelDto hotelDto) {
-        log.info("updating the hotel with Id:{}",id);
-        Hotel hotel=hotelRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("hotel not found with id:"+id));
+    public HotelDto updateHotelById(Long hotelId, HotelDto hotelDto) {
+        log.info("updating the hotel with Id:{}",hotelId);
+        Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(()-> new ResourceNotFoundException("hotel not found with id:"+hotelId));
 
         modelMapper.map(hotelDto,hotel);
-        hotel.setId(id);
+        hotel.setId(hotelId);
         hotelRepository.save(hotel);
         return modelMapper.map(hotel,HotelDto.class);
     }
 
     @Override
-    public void deleteHotelById(Long id) {
-     boolean exist=hotelRepository.existsById(id);
-     if(!exist) throw  new ResourceNotFoundException("hotel not found with Id"+id);
+    @Transactional
+    public void deleteHotelById(Long hotelId) {
+        Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(()->new ResourceNotFoundException("hotel with id not found:"+hotelId));
 
-     hotelRepository.deleteById(id);
-         //  //
+     hotelRepository.deleteById(hotelId);
+     for(Room room: hotel.getRooms()){
+         inventoryService.deleteFutureInventory(room);
+     }
     }
 
+    @Override
+    @Transactional
+    public void activateHotel(Long hotelId) {
+        Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(()->new ResourceNotFoundException("hotel with id not found:"+hotelId));
+        hotel.setActive(true);
 
+        for(Room room: hotel.getRooms()){
+            inventoryService.initializeRoomForAYear(room);
+        }
+    }
 }

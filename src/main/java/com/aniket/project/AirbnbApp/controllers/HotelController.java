@@ -24,24 +24,29 @@ public class HotelController {
         return new ResponseEntity<>(hotel, HttpStatus.CREATED);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<HotelDto> getHotelById(@PathVariable Long id){
-        HotelDto hotel=hotelService.getHotelById(id);
+    @GetMapping("/{hotelId}")
+    public ResponseEntity<HotelDto> getHotelById(@PathVariable Long hotelId){
+        HotelDto hotel=hotelService.getHotelById(hotelId);
         return new ResponseEntity<>(hotel,HttpStatus.OK);
 
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<HotelDto> updateHotelById(@PathVariable Long id,@RequestBody HotelDto hotelDto){
-        HotelDto hotel=hotelService.updateHotelById(id,hotelDto);
+    @PutMapping("/{hotelId}")
+    public ResponseEntity<HotelDto> updateHotelById(@PathVariable Long hotelId,@RequestBody HotelDto hotelDto){
+        HotelDto hotel=hotelService.updateHotelById(hotelId,hotelDto);
         return new ResponseEntity<>(hotel,HttpStatus.OK);
     }
 
-    @DeleteMapping("{id}")
-    public ResponseEntity<Void> deleteHotelById(@PathVariable Long id){
-        hotelService.deleteHotelById(id);
+    @DeleteMapping("{hotelId}")
+    public ResponseEntity<Void> deleteHotelById(@PathVariable Long hotelId){
+        hotelService.deleteHotelById(hotelId);
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("{hotelId}")
+    public ResponseEntity<Void> activateHotel(@PathVariable Long hotelId){
+        hotelService.activateHotel(hotelId);
+        return ResponseEntity.noContent().build();
+    }
 
 }

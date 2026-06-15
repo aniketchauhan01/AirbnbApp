@@ -6,9 +6,12 @@ import com.aniket.project.AirbnbApp.entities.Hotel;
 public interface HotelService {
     HotelDto createNewHotel(HotelDto hotelDto);
 
-    HotelDto getHotelById(Long id);
+    HotelDto getHotelById(Long hotelId);
 
-    HotelDto updateHotelById(Long id,HotelDto hotelDto);
+    HotelDto updateHotelById(Long hotelId,HotelDto hotelDto);
 
-    void deleteHotelById(Long id);
+    void deleteHotelById(Long hotelId);
+
+     void activateHotel(Long hotelId);
+
 }
