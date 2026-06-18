@@ -73,7 +73,7 @@ public class RoomServiceImpl implements RoomService{
     @Transactional
     public void deleteRoomByID(Long roomId) {
         Room room=roomRepository.findById(roomId).orElseThrow(()-> new ResourceNotFoundException("room not found with id:"+roomId));
-        inventoryService.deleteFutureInventory(room);
+        inventoryService.deleteAllInventory(room);
 
         roomRepository.deleteById(roomId);
 

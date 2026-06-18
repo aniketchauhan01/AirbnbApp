@@ -35,7 +35,7 @@ public class RoomController {
     @DeleteMapping("/{roomId}")
     public ResponseEntity<Void> deleteRoomById(@PathVariable Long roomId,@PathVariable Long hotelId){
         roomService.deleteRoomByID(roomId);
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.noContent().build();
     }
 
 

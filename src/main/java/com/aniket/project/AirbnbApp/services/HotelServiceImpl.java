@@ -5,6 +5,7 @@ import com.aniket.project.AirbnbApp.entities.Hotel;
 import com.aniket.project.AirbnbApp.entities.Room;
 import com.aniket.project.AirbnbApp.exception.ResourceNotFoundException;
 import com.aniket.project.AirbnbApp.repositories.HotelRepository;
+import com.aniket.project.AirbnbApp.repositories.RoomRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ public class HotelServiceImpl implements HotelService{
     private final HotelRepository hotelRepository;
     private final ModelMapper modelMapper;
     private final InventoryService inventoryService;
+    private final RoomRepository roomRepository;
     @Override
     public HotelDto createNewHotel(HotelDto hotelDto) {
         log.info("creating a new hotel with name:{}",hotelDto.getName());
@@ -53,10 +55,12 @@ public class HotelServiceImpl implements HotelService{
     public void deleteHotelById(Long hotelId) {
         Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(()->new ResourceNotFoundException("hotel with id not found:"+hotelId));
 
-     hotelRepository.deleteById(hotelId);
      for(Room room: hotel.getRooms()){
-         inventoryService.deleteFutureInventory(room);
+         inventoryService.deleteAllInventory(room);
+         roomRepository.deleteById(room.getId());
      }
+    hotelRepository.deleteById(hotelId);
+
     }
 
     @Override

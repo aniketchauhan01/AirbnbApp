@@ -1,11 +1,20 @@
 package com.aniket.project.AirbnbApp.services;
 
+import com.aniket.project.AirbnbApp.dto.HotelDto;
+import com.aniket.project.AirbnbApp.dto.HotelSearchRequest;
 import com.aniket.project.AirbnbApp.entities.Inventory;
 import com.aniket.project.AirbnbApp.entities.Room;
 import com.aniket.project.AirbnbApp.repositories.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.chrono.ChronoPeriod;
+import java.time.chrono.Chronology;
+import java.time.temporal.ChronoUnit;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,8 +46,17 @@ public class InventoryServiceImpl implements InventoryService{
     }
 
     @Override
-    public void deleteFutureInventory(Room room) {
-        LocalDate today=LocalDate.now();
-        inventoryRepository.deleteByDateAfterAndRoom(today,room);
+    public void deleteAllInventory(Room room) {
+        inventoryRepository.deleteByRoom(room);
     }
+
+    @Override
+    public Page<HotelDto> searchHotels(HotelSearchRequest hotelSearchRequest) {
+        Pageable pageable= PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getPage());
+        int dateCount= (int)ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate());
+//    inventoryRepository.findHotelWithAvailableInventory(hotelSearchRequest.getCity(),hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate(),hotelSearchRequest.getRoomCounts(),hotelSearchRequest.setPage());
+        return Page.empty();
+    }
+
+
 }
