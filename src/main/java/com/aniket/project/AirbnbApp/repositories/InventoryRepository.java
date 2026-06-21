@@ -5,14 +5,17 @@ import com.aniket.project.AirbnbApp.dto.HotelSearchRequest;
 import com.aniket.project.AirbnbApp.entities.Hotel;
 import com.aniket.project.AirbnbApp.entities.Inventory;
 import com.aniket.project.AirbnbApp.entities.Room;
+import jakarta.persistence.LockModeType;
 import org.springframework.cglib.core.Local;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public interface InventoryRepository extends JpaRepository<Inventory,Long> {
     void deleteByRoom(Room room);
@@ -20,7 +23,7 @@ public interface InventoryRepository extends JpaRepository<Inventory,Long> {
     @Query("""
             SELECT DISTINCT i.hotel
             FROM Inventory i
-            WHERE i.city =: city
+            WHERE i.city = :city
                 AND i.date BETWEEN :startDate AND :endDate
                 AND i.closed = false
                 AND i.totalCount - i.bookedCount >= :roomsCount
@@ -36,4 +39,19 @@ public interface InventoryRepository extends JpaRepository<Inventory,Long> {
             Pageable pageable
             );
 
+    @Query("""
+            SELECT i
+            FROM Inventory i
+            WHERE i.room.id = :roomId
+                AND i.date BETWEEN :startDate AND :endDate
+                AND i.closed = false
+                AND i.totalCount - i.bookedCount >= :roomsCount
+            """)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Inventory> findAndLockAvailableInventory(
+        @Param("roomId") Long roomId,
+        @Param("startDate")LocalDate startDate,
+        @Param("endDate") LocalDate endDate,
+        @Param("roomsCount") Integer roomsCount
+    );
 }

@@ -2,11 +2,13 @@ package com.aniket.project.AirbnbApp.services;
 
 import com.aniket.project.AirbnbApp.dto.HotelDto;
 import com.aniket.project.AirbnbApp.dto.HotelSearchRequest;
+import com.aniket.project.AirbnbApp.entities.Hotel;
 import com.aniket.project.AirbnbApp.entities.Inventory;
 import com.aniket.project.AirbnbApp.entities.Room;
 import com.aniket.project.AirbnbApp.repositories.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +26,7 @@ import java.time.LocalDate;
 @Slf4j
 public class InventoryServiceImpl implements InventoryService{
     private final InventoryRepository inventoryRepository;
+    private final ModelMapper modelMapper;
     @Override
     public void initializeRoomForAYear(Room room) {
         LocalDate today=LocalDate.now();
@@ -52,10 +55,12 @@ public class InventoryServiceImpl implements InventoryService{
 
     @Override
     public Page<HotelDto> searchHotels(HotelSearchRequest hotelSearchRequest) {
-        Pageable pageable= PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getPage());
-        int dateCount= (int)ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate());
-//    inventoryRepository.findHotelWithAvailableInventory(hotelSearchRequest.getCity(),hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate(),hotelSearchRequest.getRoomCounts(),hotelSearchRequest.setPage());
-        return Page.empty();
+        Pageable pageable= PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getSize());
+        long dateCount= ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate())+1;
+    Page<Hotel> hotelPage=inventoryRepository.findHotelWithAvailableInventory(hotelSearchRequest.getCity(),hotelSearchRequest.getStartDate(),hotelSearchRequest.getEndDate(),
+            hotelSearchRequest.getRoomsCount(), (int) dateCount,pageable);
+
+    return hotelPage.map((element)-> modelMapper.map(element,HotelDto.class));
     }
 
 

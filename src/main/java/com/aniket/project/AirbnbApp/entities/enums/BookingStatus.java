@@ -2,7 +2,10 @@ package com.aniket.project.AirbnbApp.entities.enums;
 
     public enum BookingStatus {
     RESERVED,
-    PENDING,
+    PAYMENT_PENDING,
     CONFIRMED,
-    CANCELLED
+    CANCELLED,
+    GUESTS_ADDED,
+    EXPIRED
+
 }
