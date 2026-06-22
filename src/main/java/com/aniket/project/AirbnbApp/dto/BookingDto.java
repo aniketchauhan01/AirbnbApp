@@ -15,8 +15,10 @@ import java.util.Set;
 @Data
 public class BookingDto {
     private Long id;
+//    private Hotel hotel;
+//    private Room room;
     private Integer roomsCount;
-    private User user;
+//    private User user;
     private LocalDate checkInDate;
     private LocalDate checkOutDate;
     private LocalDateTime createdAt;

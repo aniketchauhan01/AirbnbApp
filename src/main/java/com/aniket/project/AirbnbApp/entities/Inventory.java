@@ -36,7 +36,11 @@ public class Inventory {
     private LocalDate date;
 
     @Column(nullable = false,columnDefinition = "INTEGER DEFAULT 0")
-    private Integer bookedCount;
+    @Builder.Default
+    private Integer bookedCount=0;
+
+    @Column(columnDefinition = "INTEGER DEFAULT 0")
+    private Integer reservedCount=0;
 
     @Column(nullable = false)
     private Integer totalCount;
